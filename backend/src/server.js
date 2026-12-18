@@ -43,9 +43,12 @@ app.use('/api/admin', adminRoutes);
 
 // Mövcud olmayan marşrut
 app.use('/api/*', (req, res) => {
-  res.status(404).json({ message: 'API ünvanı tapılmadı.' });
+  res.status(404).json({
+    message: 'API ünvanı tapılmadı.',
+    gelen_unvan: req.originalUrl,
+    metod: req.method,
+  });
 });
-
 // Qlobal xəta idarəedicisi
 app.use(errorHandler);
 
