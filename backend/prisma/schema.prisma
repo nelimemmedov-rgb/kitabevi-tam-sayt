@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               Int      @id @default(autoincrement())
+  ad_soyad         String
+  email            String   @unique
+  sifre_hash       String
+  rol              String   @default("user") // "user" | "admin"
+  yaradilma_tarixi DateTime @default(now())
+
+  orders  Order[]
+  reviews Review[]
+
+  @@map("users")
+}
+
+model Category {
+  id    Int    @id @default(autoincrement())
+  ad    String @unique
+  books Book[]
+
+  @@map("categories")
+}
+
+model Book {
+  id               Int      @id @default(autoincrement())
+  ad               String
+  muellif          String
+  tesvir           String
+  qiymet           Float
+  endirimli_qiymet Float?
+  sehife_sayi      Int
+  nesr_ili         Int
+  stok_sayi        Int      @default(0)
+  satis_sayi       Int      @default(0)
+  sekil_url        String   @default("")
+  category_id      Int
+  yaradilma_tarixi DateTime @default(now())
+
+  category    Category    @relation(fields: [category_id], references: [id])
+  order_items OrderItem[]
+  reviews     Review[]
+
+  @@map("books")
+}
+
+model Order {
+  id                 Int      @id @default(autoincrement())
+  user_id            Int
+  umumi_mebleg       Float
+  status             String   @default("Gözləmədə") // Gözləmədə | Təsdiqləndi | Çatdırıldı | Ləğv edildi
+  catdirilma_unvani  String
+  telefon            String   @default("")
+  odeme_usulu        String   @default("Qapıda nağd ödəniş")
+  yaradilma_tarixi   DateTime @default(now())
+
+  user  User        @relation(fields: [user_id], references: [id])
+  items OrderItem[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id           Int   @id @default(autoincrement())
+  order_id     Int
+  book_id      Int
+  say          Int
+  vahid_qiymet Float
+
+  order Order @relation(fields: [order_id], references: [id], onDelete: Cascade)
+  book  Book  @relation(fields: [book_id], references: [id])
+
+  @@map("order_items")
+}
+
+model Review {
+  id      Int      @id @default(autoincrement())
+  user_id Int
+  book_id Int
+  reytinq Int // 1 - 5
+  serh    String
+  tarix   DateTime @default(now())
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  book Book @relation(fields: [book_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, book_id])
+  @@map("reviews")
+}
