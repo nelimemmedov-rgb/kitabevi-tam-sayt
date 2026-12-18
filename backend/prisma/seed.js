@@ -33,17 +33,20 @@ async function main() {
 
   const adminPasswordHash = await bcrypt.hash(adminPassword, 10);
 
-  const admin = await prisma.user.upsert({
-    where: { email: adminEmail },
-    update: {},
-    create: {
-      ad_soyad: 'Admin İdarəçi',
-      email: adminEmail,
-      sifre_hash: adminPasswordHash,
-      rol: 'admin',
-    },
-  });
-
+const admin = await prisma.user.upsert({
+  where: { email: 'admin@kitabevi.az' },
+  update: {
+    sifre_hash: adminPasswordHash,
+    rol: 'admin',
+  },
+  create: {
+    ad_soyad: 'Admin İdarəçi',
+    email: 'admin@kitabevi.az',
+    sifre_hash: adminPasswordHash,
+    rol: 'admin',
+  },
+});
+  
   let demoUser = null;
   if (!isProduction) {
     const userPasswordHash = await bcrypt.hash('User1234!', 10);
